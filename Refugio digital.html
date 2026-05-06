@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Tu Refugio - Para Genesis</title>
+<link href="https://fonts.googleapis.com/css2?family=Italiana&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,200;1,300;1,500&family=Lora:ital,wght@1,400;1,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --rose:#e8527a; --blush:#ffaac8; --peach:#ffcba4;
+  --gold:#ffd875; --mint:#a8e6d0; --lilac:#d4b4f8;
+  --cream:#fff8f0; --deep:#0d0614;
+  --tulip-red:#c0392b; --tulip-pink:#e91e8c;
+  --tulip-black:#1a1020; --tulip-stem:#2d5a1b;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:100%;height:100%;overflow:hidden;cursor:none;}
+body{background:var(--deep);}
+@media(hover:none),(pointer:coarse){html,body{cursor:auto;}#cursor{display:none;}}
+
+canvas{position:fixed;top:0;left:0;width:100%;height:100%;display:block;}
+#cvBg{z-index:1;}#cvMid{z-index:2;}#cvTop{z-index:3;pointer-events:none;}
+
+/* CURSOR */
+#cursor{position:fixed;z-index:200;pointer-events:none;
+  transform:translate(-50%,-50%);width:34px;height:34px;}
+
+/* SCREENS */
+.scr{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;padding:clamp(1rem,3vw,2rem);
+  opacity:0;pointer-events:none;transition:opacity 1.8s ease;}
+.scr.on{opacity:1;pointer-events:all;}
+
+/* INTRO */
+#sIntro{background:radial-gradient(ellipse at 50% 50%,rgba(30,5,22,0.97) 0%,rgba(6,2,10,0.99) 100%);}
+.iGlow{position:absolute;inset:0;
+  background:radial-gradient(ellipse 60% 40% at 50% 58%,rgba(232,82,122,.14) 0%,transparent 70%);
+  animation:gPulse 4s ease-in-out infinite;}
+@keyframes gPulse{0%,100%{opacity:.35;}50%{opacity:1;}}
+
+.iDeco{width:clamp(50px,10vw,85px);height:clamp(50px,10vw,85px);
+  margin-bottom:1.6rem;opacity:0;animation:upIn 1.2s ease .2s forwards;}
+.iPre{font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:300;
+  font-size:clamp(.7rem,1.6vw,.9rem);letter-spacing:.6em;text-transform:uppercase;
+  color:rgba(255,155,190,.5);margin-bottom:.9rem;
+  opacity:0;animation:upIn 1s ease .7s forwards;}
+.iTitle{font-family:'Italiana',serif;font-size:clamp(3rem,10.5vw,8rem);line-height:.88;
+  background:linear-gradient(135deg,#fff4ee 0%,#ffd875 35%,#ffaac8 62%,#e8527a 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 40px rgba(232,82,122,.35));
+  text-align:center;opacity:0;animation:upIn 1.3s ease 1.1s forwards;}
+.iSub{font-family:'Lora',serif;font-style:italic;font-weight:400;
+  font-size:clamp(.88rem,2.1vw,1.25rem);color:rgba(255,210,220,.58);
+  margin-top:1.3rem;line-height:2;text-align:center;max-width:min(480px,88vw);
+  opacity:0;animation:upIn 1s ease 1.7s forwards;}
+.iRefuge{font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:300;
+  font-size:clamp(.75rem,1.7vw,.95rem);letter-spacing:.12em;
+  color:rgba(255,210,100,.42);margin-top:.9rem;text-align:center;
+  opacity:0;animation:upIn 1s ease 2s forwards;}
+.iBtn{margin-top:2.4rem;padding:.82rem 2.6rem;
+  background:linear-gradient(135deg,var(--rose),#f06292);
+  border:none;font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:300;
+  font-size:clamp(.88rem,1.9vw,1.05rem);letter-spacing:.3em;color:#fff;cursor:none;
+  position:relative;overflow:hidden;
+  box-shadow:0 6px 35px rgba(232,82,122,.38);
+  opacity:0;animation:upIn 1s ease 2.4s forwards;transition:transform .3s,box-shadow .3s;}
+.iBtn::after{content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,#ffcba4,#ffd875);opacity:0;transition:opacity .4s;}
+.iBtn:hover{transform:translateY(-3px);box-shadow:0 10px 45px rgba(232,82,122,.5);}
+.iBtn:hover::after{opacity:1;}
+.iBtn span{position:relative;z-index:1;}
+
+@keyframes upIn{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+
+/* CARD WRAP */
+#cardWrap{position:fixed;inset:0;z-index:12;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:clamp(1rem,2vw,1.5rem);pointer-events:none;
+  opacity:0;transition:opacity 1.4s ease;}
+#cardWrap.on{opacity:1;pointer-events:all;}
+
+/* CARD */
+.card{width:min(580px,93vw);max-height:90vh;overflow:hidden;
+  background:rgba(255,245,240,.052);
+  backdrop-filter:blur(24px) saturate(150%);
+  border:1px solid rgba(255,200,175,.12);
+  padding:clamp(1.4rem,3.5vw,2.6rem) clamp(1.6rem,4.5vw,3.2rem);
+  position:relative;
+  box-shadow:0 8px 70px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.05);}
+/* corners */
+.card::before,.card::after,.cc::before,.cc::after{
+  content:'';position:absolute;border-style:solid;
+  border-color:rgba(255,200,120,.3);
+  width:clamp(14px,2.2vw,20px);height:clamp(14px,2.2vw,20px);}
+.card::before{top:-1px;left:-1px;border-width:1.5px 0 0 1.5px;}
+.card::after{top:-1px;right:-1px;border-width:1.5px 1.5px 0 0;}
+.cc::before{bottom:-1px;left:-1px;border-width:0 0 1.5px 1.5px;}
+.cc::after{bottom:-1px;right:-1px;border-width:0 1.5px 1.5px 0;}
+
+.cTop{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:.9rem;}
+.cIcon{width:clamp(26px,4.5vw,38px);height:clamp(26px,4.5vw,38px);flex-shrink:0;}
+.cMeta{text-align:right;}
+.cNum{font-family:'Italiana',serif;font-size:clamp(1.3rem,3vw,2rem);
+  color:rgba(255,200,120,.16);line-height:1;display:block;}
+.cTotal{font-family:'Cormorant Garamond',serif;font-style:italic;
+  font-size:clamp(.55rem,1.1vw,.68rem);letter-spacing:.4em;
+  color:rgba(255,195,150,.38);text-transform:uppercase;}
+
+.cLabel{font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:300;
+  font-size:clamp(.58rem,1.3vw,.75rem);letter-spacing:.55em;text-transform:uppercase;
+  color:rgba(255,190,150,.5);display:block;margin-bottom:.85rem;}
+.cTitle{font-family:'Italiana',serif;
+  font-size:clamp(1.9rem,5vw,3.5rem);line-height:1;
+  background:linear-gradient(135deg,#fff0f5,var(--blush),var(--gold));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  margin-bottom:1.1rem;}
+.cPoem{font-family:'Lora',serif;font-style:italic;font-weight:400;
+  font-size:clamp(.88rem,2.1vw,1.12rem);line-height:2.05;
+  color:rgba(255,235,228,.8);}
+.cPoem .g{color:var(--gold);}
+.cPoem .p{color:var(--blush);}
+.cPoem .m{color:var(--mint);}
+
+.cSig{margin-top:1.3rem;display:flex;align-items:center;gap:.8rem;}
+.cSig .ln{flex:1;height:1px;}
+.cSig .ln1{background:linear-gradient(90deg,transparent,rgba(255,200,150,.22));}
+.cSig .ln2{background:linear-gradient(90deg,rgba(255,200,150,.22),transparent);}
+.cSig .st{font-family:'Italiana',serif;font-size:clamp(.95rem,2.3vw,1.35rem);
+  color:rgba(255,190,150,.65);white-space:nowrap;}
+
+/* progress */
+.cBar{margin-top:1.2rem;height:1.5px;background:rgba(255,200,180,.08);}
+.cBarFill{height:100%;background:linear-gradient(90deg,var(--rose),var(--gold));width:0%;}
+
+/* dots */
+.cDots{display:flex;gap:6px;justify-content:center;margin-top:1rem;flex-wrap:wrap;}
+.cDots button{width:5px;height:5px;border-radius:50%;border:none;cursor:none;
+  padding:0;background:rgba(255,200,175,.18);transition:all .4s;}
+.cDots button.on{background:var(--rose);transform:scale(1.7);}
+
+.hint{font-family:'Cormorant Garamond',serif;font-style:italic;
+  font-size:clamp(.55rem,1.1vw,.7rem);letter-spacing:.45em;text-transform:uppercase;
+  color:rgba(255,200,175,.2);text-align:center;margin-top:.8rem;
+  animation:hPulse 4s ease-in-out infinite;}
+@keyframes hPulse{0%,100%{opacity:.2;}50%{opacity:.45;}}
+
+/* NAMES */
+#names{position:fixed;bottom:clamp(.6rem,1.8vh,1.1rem);left:50%;
+  transform:translateX(-50%);z-index:20;text-align:center;pointer-events:none;
+  opacity:0;transition:opacity 2s ease 1.2s;}
+#names.on{opacity:1;}
+#names p{font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:300;
+  font-size:clamp(.52rem,1.1vw,.68rem);letter-spacing:.38em;text-transform:uppercase;line-height:2;}
+#names .n1{color:rgba(255,255,255,.15);}
+#names .n2{color:rgba(255,170,130,.28);}
+</style>
+</head>
+<body>
+<canvas id="cvBg"></canvas>
+<canvas id="cvMid"></canvas>
+<canvas id="cvTop"></canvas>
+
+<div id="cursor">
+  <svg viewBox="0 0 34 34" fill="none">
+    <g transform="translate(17,17)">
+      <ellipse rx="3.2" ry="6" fill="rgba(255,160,195,.85)"/>
+      <ellipse rx="3.2" ry="6" fill="rgba(255,160,195,.82)" transform="rotate(45)translate(0,-9)rotate(-45)"/>
+      <ellipse rx="3.2" ry="6" fill="rgba(255,150,210,.78)" transform="rotate(90)"/>
+      <ellipse rx="3.2" ry="6" fill="rgba(255,150,210,.78)" transform="rotate(135)translate(0,-9)rotate(-135)"/>
+      <ellipse rx="3.2" ry="6" fill="rgba(255,185,215,.72)" transform="rotate(180)"/>
+      <ellipse rx="3.2" ry="6" fill="rgba(255,185,215,.72)" transform="rotate(225)translate(0,-9)rotate(-225)"/>
+      <ellipse rx="3.2" ry="6" fill="rgba(255,195,222,.75)" transform="rotate(270)"/>
+      <ellipse rx="3.2" ry="6" fill="rgba(255,195,222,.75)" transform="rotate(315)translate(0,-9)rotate(-315)"/>
+      <circle r="3.6" fill="#ffd875"/>
+      <circle r="1.4" fill="rgba(255,255,210,.65)"/>
+    </g>
+  </svg>
+</div>
+
+<!-- INTRO -->
+<div class="scr on" id="sIntro">
+  <div class="iGlow"></div>
+  <svg class="iDeco" viewBox="0 0 100 96" fill="none">
+    <defs>
+      <linearGradient id="hdg" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#e8527a"/><stop offset="100%" stop-color="#ffd875"/>
+      </linearGradient>
+    </defs>
+    <path d="M50 82C26 62 4 48 4 26A23 23 0 0 1 50 14A23 23 0 0 1 96 26C96 48 74 62 50 82Z"
+      stroke="url(#hdg)" stroke-width="1.4" fill="url(#hdg)" fill-opacity=".1"/>
+    <line x1="50" y1="2" x2="50" y2="9" stroke="#ffd875" stroke-width="1.3" stroke-linecap="round"/>
+    <line x1="50" y1="2" x2="50" y2="9" stroke="#ffd875" stroke-width="1.3" stroke-linecap="round" transform="rotate(51,50,5)"/>
+    <line x1="50" y1="2" x2="50" y2="9" stroke="#ffd875" stroke-width="1.3" stroke-linecap="round" transform="rotate(102,50,5)"/>
+    <line x1="50" y1="2" x2="50" y2="9" stroke="#ffd875" stroke-width="1.3" stroke-linecap="round" transform="rotate(153,50,5)"/>
+    <line x1="50" y1="2" x2="50" y2="9" stroke="#ffd875" stroke-width="1.3" stroke-linecap="round" transform="rotate(204,50,5)"/>
+    <line x1="50" y1="2" x2="50" y2="9" stroke="#ffd875" stroke-width="1.3" stroke-linecap="round" transform="rotate(255,50,5)"/>
+    <line x1="50" y1="2" x2="50" y2="9" stroke="#ffd875" stroke-width="1.3" stroke-linecap="round" transform="rotate(306,50,5)"/>
+  </svg>
+  <p class="iPre">tu refugio de amor</p>
+  <h1 class="iTitle">Para<br>Genesis</h1>
+  <p class="iSub">Siempre que te sientas solita o apagada,<br>ya sabes donde volver.</p>
+  <p class="iRefuge">Estas palabras salen de mi corazon, para amarte con todo su esplendor</p>
+  <button class="iBtn" id="btnOpen"><span>Entrar a tu refugio  &#9825;</span></button>
+</div>
+
+<!-- CARDS -->
+<div id="cardWrap">
+  <div class="card" id="theCard">
+    <div class="cc"></div>
+    <div class="cTop">
+      <svg class="cIcon" id="cIcon" viewBox="0 0 38 38" fill="none"></svg>
+      <div class="cMeta">
+        <span class="cNum" id="cNum">01</span>
+        <span class="cTotal" id="cTotal">de 30</span>
+      </div>
+    </div>
+    <span class="cLabel" id="cLabel"></span>
+    <h2 class="cTitle" id="cTitle"></h2>
+    <p class="cPoem" id="cPoem"></p>
+    <div class="cSig">
+      <div class="ln ln1"></div>
+      <span class="st">Tu Angel</span>
+      <div class="ln ln2"></div>
+    </div>
+    <div class="cBar"><div class="cBarFill" id="barFill"></div></div>
+    <div class="cDots" id="cDots"></div>
+  </div>
+  <p class="hint">toca para continuar &nbsp;·&nbsp; avanza solo</p>
+</div>
+
+<div id="names">
+  <p class="n1">Angel Enmanuel Espiritusanto Bido</p>
+  <p class="n2">siempre contigo, Genesis Espiritusanto Paul</p>
+</div>
+
+<script>
+"use strict";
+
+var CARDS = [
+  { icon:"heart", label:"para cuando te sientas triste", title:"Aqui Estoy",
+    poem:"Cuando el dia se sienta\n<p>oscuro y sin color,</p>\ncuando las fuerzas fallen\ny no encuentres calor...\n<g>Aqui estoy yo.</g>\nSiempre aqui.\nNunca te vas a quedar sola\nmientras yo exista." },
+
+  { icon:"tulip", label:"recuerdalo siempre", title:"Eres Luz",
+    poem:"No hay tristeza en este mundo\nque pueda apagar\n<g>lo que llevas dentro.</g>\nEres mas brillante\nde lo que tu misma sabes.\n<p>No lo olvides nunca,\nreina mia.</p>" },
+
+  { icon:"star", label:"amor verdadero", title:"Te Amo",
+    poem:"Te amo, te amo de verdad,\n<p>no como aman los chicos\nen la actualidad.</p>\nMi amor por ti es unico,\nsincero, puro\n<g>y verdadero.</g>\nTe amo en serio.\nTe amo en el intento." },
+
+  { icon:"crown", label:"porque lo mereces todo", title:"Princesa",
+    poem:"Tu mereces ser tratada\ncomo princesa,\n<g>con delicadeza y gentileza,</g>\ncomo toda doncella,\nuna dama hermosa y bella.\n<p>Mi dama.\nMi reina.\nMi todo.</p>" },
+
+  { icon:"tulip", label:"cada detalle de ti", title:"Amo Todo",
+    poem:"Amo todo de ti,\ny cuando digo todo <g>es todo.</g>\nAmo el sonido de tu risa,\ntu linda sonrisa\n<p>que me enamora sin prisa.</p>\nLa manera en que me miras\nme deja sin palabras." },
+
+  { icon:"flower", label:"tu voz me salva", title:"Tu Voz",
+    poem:"Amo la calidez\nde tus palabras,\n<g>el refugio que encuentro\nen tu voz.</g>\nY esos bellos ojos\n<p>que me deslumbran la vista</p>\ncada vez que te miro." },
+
+  { icon:"star", label:"lo que el espejo no te dice", title:"Belleza Real",
+    poem:"No hay belleza\nque el espejo defina,\n<p>porque la tuya es mas grande,\nmas pura, mas fina.</p>\nEs tu manera de hacer\nque florezca la paz,\n<g>el amor... la vida que crece.</g>" },
+
+  { icon:"tulip", label:"tu valor es infinito", title:"Quien Eres",
+    poem:"Tu valor no depende\nde como te ve el mundo,\nsino de <g>lo que llevas dentro.</g>\nMereces respeto,\nternura y compania sincera,\n<p>porque eres alguien\nque deja huella.</p>" },
+
+  { icon:"heart", label:"mi cielo eres tu", title:"Mi Cielo",
+    poem:"El cielo es hermoso\nen todo lugar y momento,\n<p>esas veces que nos deja\nsin aliento.</p>\nPero cuando te miro a ti\nme olvido del cielo.\n<g>Tu eres mi cielo.</g>" },
+
+  { icon:"crown", label:"mis regalos del corazon", title:"Todo Te Doy",
+    poem:"Mis regalos hacia ti...\nA veces tan grandes\n<g>como mi amor por ti,</g>\ny otras tan pequenos\ncomo un colibri.\n<p>Todo te doy.\nTodo te ofrezco.\nTambien te entrego\nmi corazon.</p>" },
+
+  { icon:"tulip", label:"la promesa que no caduca", title:"Siempre",
+    poem:"Amo tu risa que suena sincera,\namo tu voz que calma la espera,\n<g>amo tu forma de hacerme sonar,</g>\ny en tu mirada,\n<p>mi hogar encontrar.</p>\nSiempre. Hoy.\nManana. Siempre." },
+
+  { icon:"star", label:"para terminar y comenzar", title:"Sonrie",
+    poem:"Esa sonrisa tuya\nes mi razon favorita\npara despertar.\n<p>No la pierdas nunca,</p>\nque el mundo es mas bonito\ncuando tu sonries.\n<g>Te quiero ver sonreir.</g>" },
+
+  { icon:"flower", label:"escrito desde el silencio", title:"En Silencio",
+    poem:"Hay cosas que no digo\npero que siento\n<g>con todo lo que soy.</g>\nEn cada silencio\ntuyo que abrazo,\nen cada noche\n<p>que me preocupo por ti,</p>\nahi esta mi amor." },
+
+  { icon:"tulip", label:"cuando la tristeza llega", title:"No Estes Sola",
+    poem:"Cuando la tristeza\nllegue sin aviso\ny quiera apagarte,\n<p>recuerda que hay un hombre</p>\nque piensa en ti,\nque te cuida desde lejos\ny que <g>te ama con todo.</g>" },
+
+  { icon:"heart", label:"lo que eres para mi", title:"Mi Razon",
+    poem:"Antes de ti\nlos dias eran dias\n<p>sin mas.</p>\nDespues de ti\nhasta el lunes\nsabe a algo especial.\n<g>Eres mi razon.\nMi porque.\nMi para que.</g>" },
+
+  { icon:"star", label:"tu fuerza me asombra", title:"Valiente",
+    poem:"No te das cuenta\nde lo fuerte que eres.\n<g>Has cargado tormentas</g>\ncon una sonrisa,\nhas seguido adelante\ncuando nadie veia.\n<p>Eso se llama valentia,\ny tu la tienes toda.</p>" },
+
+  { icon:"crown", label:"en tus dias oscuros", title:"La Luz Vuelve",
+    poem:"Los dias oscuros\n<p>no duran para siempre.</p>\nLa luz siempre vuelve,\ncomo vuelve la primavera\ndespues del invierno.\n<g>Y yo estare aqui\npara verte florecer.</g>" },
+
+  { icon:"tulip", label:"de mi alma para ti", title:"Poema Tuyo",
+    poem:"Mereces poemas\nque no quepan en paginas,\n<g>abrazos que no tengan fin,</g>\nmirarte y saber\nque eres lo mejor\nque ha pisado\n<p>mi mundo entero.</p>" },
+
+  { icon:"flower", label:"cada mañana", title:"Buenos Dias",
+    poem:"Cada manana que abres los ojos\nel mundo ya es mejor.\n<p>Sin que lo sepas,</p>\ncon solo existir,\nalguien en algun lugar\n<g>da gracias porque estas.</g>\nEse alguien soy yo." },
+
+  { icon:"heart", label:"tu risa es mi favorita", title:"Esa Risa",
+    poem:"Amo el sonido de tu risa,\nacompanada de tu linda sonrisa\n<g>que me enamora sin prisa.</g>\nNo hay musica en el mundo\n<p>que suene mas bonita</p>\nque escucharte reir." },
+
+  { icon:"tulip", label:"lo que encuentro en ti", title:"Mi Hogar",
+    poem:"En tu mirada\n<g>encontre mi hogar.</g>\nNo necesito cuatro paredes\ncuando te tengo a ti.\nDonde tu estes\n<p>ahi quiero estar yo,</p>\nsiempre." },
+
+  { icon:"star", label:"eres unica", title:"Irrepetible",
+    poem:"No existe nadie\nen este mundo entero\n<g>igual a ti.</g>\nTe buscaron mil anos\ny solo te encontraron\nuna vez.\n<p>Por eso te cuido.\nPor eso te amo.\nEres irrepetible.</p>" },
+
+  { icon:"crown", label:"te lo mereces todo", title:"Mereces Mas",
+    poem:"Mereces el amor\nmas bonito del mundo.\n<g>Mereces que te elijan</g>\ncada dia,\nno solo cuando es facil.\n<p>Mereces que te amen\ncon constancia,\ncon detalle,\ncon todo.</p>" },
+
+  { icon:"flower", label:"cuando no puedas mas", title:"Descansa",
+    poem:"No tienes que ser fuerte\ntodo el tiempo.\n<p>Aqui puedes descansar.</p>\nPon tu cabeza,\nsuelta el peso,\n<g>yo lo cargo un rato\npor ti.</g>" },
+
+  { icon:"tulip", label:"lo que me diste sin saber", title:"Tu Regalo",
+    poem:"Sin saberlo\n<g>me diste lo que mas necesitaba:</g>\ntu presencia.\nNo pediste nada a cambio,\nsolo llegaste\ny el mundo\n<p>se hizo mas bonito.</p>" },
+
+  { icon:"heart", label:"nuestro tiempo", title:"Un Ano Tuyo",
+    poem:"Un ano a tu lado\nes todo lo que siempre quise.\n<g>Mil anos no alcanzarian</g>\npara quererte\ncomo mereces.\nPero voy a intentarlo\n<p>todos los dias\nque Dios me preste.</p>" },
+
+  { icon:"star", label:"lo que veo en ti", title:"Ojos Que Te Ven",
+    poem:"Te miro y veo\n<p>una mujer que no sabe\nlo valiosa que es.</p>\nTe miro y veo\nfuerza disfrazada de fragilidad,\nluz disfrazada de duda.\n<g>Yo te veo.\nYo te elijo.\nYo te amo.</g>" },
+
+  { icon:"crown", label:"para la noche dificil", title:"Esta Noche",
+    poem:"Si esta noche\nse siente larga y fria,\n<g>cierra los ojos</g>\ny siente que hay alguien\nque piensa en ti,\nque te cuida,\nque te quiere.\n<p>Ese soy yo.\nSiempre yo.</p>" },
+
+  { icon:"tulip", label:"desde mis adentros", title:"Con Todo",
+    poem:"Estas frases\n<g>salen de mi corazon</g>\npara amarte\ncon todo su esplendor.\nNo hay palabras\nque alcancen\n<p>para decirte lo mucho\nque significas para mi.</p>" },
+
+  { icon:"flower", label:"el mensaje final... y el primero", title:"Vuelve",
+    poem:"Siempre que te sientas\nsolita o apagada,\n<g>ya sabes donde volver.</g>\nEste es tu refugio.\nAqui estaran estas palabras\ntu nombre,\n<p>y mi amor\nesperando por ti.\nSiempre.</p>" }
+];
+
+var DURATION = 13000;
+var idx = 0, progRaf = null, progStart = null;
+
+function num(n){ return (n < 9 ? "0" : "") + (n + 1); }
+
+function buildDots(){
+  var el = document.getElementById("cDots");
+  el.innerHTML = "";
+  for(var i = 0; i < CARDS.length; i++){
+    var b = document.createElement("button");
+    if(i === idx) b.className = "on";
+    (function(ii){ b.addEventListener("click", function(e){ e.stopPropagation(); jump(ii); }); })(i);
+    el.appendChild(b);
+  }
+}
+
+var ICONS = {
+  heart: '<path d="M19 30C11 22 2 16 2 9A8 8 0 0 1 19 5A8 8 0 0 1 36 9C36 16 27 22 19 30Z" fill="url(#ig)"><defs><linearGradient id="ig" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#e8527a"/><stop offset="100%" stop-color="#ffd875"/></linearGradient></defs></path>',
+  star:  '<polygon points="19,2 23,13 36,13 26,21 30,32 19,24 8,32 12,21 2,13 15,13" fill="none" stroke="#ffd875" stroke-width="1.4" stroke-linejoin="round"/><polygon points="19,7 22,15 30,15 24,20 26,28 19,23 12,28 14,20 8,15 16,15" fill="rgba(255,216,117,.16)"/>',
+  crown: '<path d="M4 30L4 34L34 34L34 30L28 19L22 27L19 13L16 27L10 19Z" fill="none" stroke="#ffd875" stroke-width="1.4" stroke-linejoin="round"/><circle cx="19" cy="13" r="2" fill="#ffd875"/><circle cx="10" cy="19" r="1.5" fill="#ffd875"/><circle cx="28" cy="19" r="1.5" fill="#ffd875"/>',
+  flower:'<circle cx="19" cy="19" r="4" fill="#ffd875"/><ellipse cx="19" cy="9" rx="3.2" ry="5.8" fill="rgba(255,165,200,.85)"/><ellipse cx="19" cy="9" rx="3.2" ry="5.8" fill="rgba(255,165,200,.82)" transform="rotate(60,19,19)"/><ellipse cx="19" cy="9" rx="3.2" ry="5.8" fill="rgba(255,180,212,.78)" transform="rotate(120,19,19)"/><ellipse cx="19" cy="9" rx="3.2" ry="5.8" fill="rgba(255,180,212,.78)" transform="rotate(180,19,19)"/><ellipse cx="19" cy="9" rx="3.2" ry="5.8" fill="rgba(255,195,220,.72)" transform="rotate(240,19,19)"/><ellipse cx="19" cy="9" rx="3.2" ry="5.8" fill="rgba(255,195,220,.72)" transform="rotate(300,19,19)"/>',
+  tulip: '<path d="M19 32 L19 18" stroke="#2d5a1b" stroke-width="2" stroke-linecap="round"/><path d="M19 22 Q14 20 12 15 Q14 10 19 10 Q24 10 26 15 Q24 20 19 22Z" fill="url(#tg)"/><defs><linearGradient id="tg" x1="0%" y1="100%" x2="0%" y2="0%"><stop offset="0%" stop-color="#c0392b"/><stop offset="100%" stop-color="#e91e8c"/></linearGradient></defs><path d="M15 14 Q11 9 12 4" stroke="#c0392b" stroke-width="1" fill="none" stroke-linecap="round" opacity=".6"/><path d="M23 14 Q27 9 26 4" stroke="#e91e8c" stroke-width="1" fill="none" stroke-linecap="round" opacity=".6"/><path d="M12 26 Q8 28 7 32" stroke="#2d5a1b" stroke-width="1.3" fill="none" stroke-linecap="round"/>'
+};
+
+function setIcon(type){
+  var el = document.getElementById("cIcon");
+  el.innerHTML = ICONS[type] || ICONS.heart;
+}
+
+function render(i, anim){
+  var c = CARDS[i];
+  document.getElementById("cNum").textContent   = num(i);
+  document.getElementById("cTotal").textContent = "de " + CARDS.length;
+  document.getElementById("cLabel").textContent = c.label;
+  document.getElementById("cTitle").textContent = c.title;
+  var html = c.poem
+    .replace(/\n/g,"<br>")
+    .replace(/<g>(.*?)<\/g>/g,'<span class="g">$1</span>')
+    .replace(/<p>(.*?)<\/p>/g,'<span class="p">$1</span>')
+    .replace(/<m>(.*?)<\/m>/g,'<span class="m">$1</span>');
+  document.getElementById("cPoem").innerHTML = html;
+  setIcon(c.icon);
+  buildDots();
+  if(anim){
+    var card = document.getElementById("theCard");
+    card.style.cssText += ";transition:none;opacity:0;transform:translateY(14px) scale(.98)";
+    requestAnimationFrame(function(){requestAnimationFrame(function(){
+      card.style.transition = "opacity .55s ease,transform .55s ease";
+      card.style.opacity = "1"; card.style.transform = "translateY(0) scale(1)";
+    });});
+  }
+  startProg();
+}
+
+function startProg(){
+  cancelAnimationFrame(progRaf);
+  var fill = document.getElementById("barFill");
+  fill.style.transition = "none"; fill.style.width = "0%";
+  progStart = performance.now();
+  function tick(now){
+    var pct = Math.min(100,(now - progStart) / DURATION * 100);
+    fill.style.width = pct + "%";
+    if(pct < 100) progRaf = requestAnimationFrame(tick);
+    else goNext();
+  }
+  progRaf = requestAnimationFrame(tick);
+}
+
+function jump(i){
+  cancelAnimationFrame(progRaf);
+  idx = ((i % CARDS.length) + CARDS.length) % CARDS.length;
+  render(idx, true);
+}
+function goNext(){ jump(idx + 1); }
+
+document.getElementById("theCard").addEventListener("click", goNext);
+
+// ═══ CANVAS ═══
+var bgC=document.getElementById("cvBg"), bgX=bgC.getContext("2d");
+var midC=document.getElementById("cvMid"), midX=midC.getContext("2d");
+var topC=document.getElementById("cvTop"), topX=topC.getContext("2d");
+var W,H;
+function resize(){
+  W=bgC.width=midC.width=topC.width=window.innerWidth;
+  H=bgC.height=midC.height=topC.height=window.innerHeight;
+}
+resize(); window.addEventListener("resize",resize);
+
+// cursor
+var cur=document.getElementById("cursor"), mx=0, my=0, lmx=0, lmy=0;
+document.addEventListener("mousemove",function(e){mx=e.clientX;my=e.clientY;
+  cur.style.left=mx+"px";cur.style.top=my+"px";});
+
+// STARS
+var STARS=[];
+for(var si=0;si<230;si++) STARS.push({
+  x:Math.random(),y:Math.random(),r:Math.random()*1.1+.18,
+  o:Math.random()*.62+.1,ph:Math.random()*Math.PI*2,
+  sp:Math.random()*.013+.004,
+  hue:Math.random()<.35?330+Math.random()*40:40+Math.random()*30
+});
+function drawStars(t){
+  for(var i=0;i<STARS.length;i++){
+    var s=STARS[i];
+    var a=s.o*(.38+.62*Math.abs(Math.sin(s.ph+t*s.sp)));
+    bgX.beginPath();bgX.arc(s.x*W,s.y*H,s.r,0,Math.PI*2);
+    bgX.fillStyle="hsla("+s.hue+",75%,85%,"+a+")";bgX.fill();
+  }
+}
+
+// BG aurora
+var bgT=0;
+function drawBg(){
+  bgT+=.0028;
+  var g=bgX.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,"#0a0412"); g.addColorStop(.5,"#160820");
+  g.addColorStop(.8,"#120615"); g.addColorStop(1,"#090310");
+  bgX.fillStyle=g; bgX.fillRect(0,0,W,H);
+  var blobs=[
+    {cx:.2+Math.sin(bgT*.6)*.12, cy:.26+Math.cos(bgT*.44)*.1, r:.38, c:"rgba(232,82,122,.1)"},
+    {cx:.75+Math.sin(bgT*.5)*.1, cy:.55+Math.cos(bgT*.72)*.11,r:.35, c:"rgba(212,180,248,.08)"},
+    {cx:.5+Math.sin(bgT*.8)*.1,  cy:.1+Math.cos(bgT*.55)*.07, r:.28, c:"rgba(255,200,100,.07)"},
+    {cx:.1+Math.sin(bgT*.38)*.08,cy:.72+Math.cos(bgT*.88)*.1, r:.28, c:"rgba(168,230,208,.06)"},
+    {cx:.88+Math.sin(bgT*.65)*.07,cy:.18+Math.cos(bgT*.48)*.08,r:.26,c:"rgba(255,145,200,.07)"},
+  ];
+  blobs.forEach(function(b){
+    var gr=bgX.createRadialGradient(b.cx*W,b.cy*H,0,b.cx*W,b.cy*H,b.r*Math.max(W,H));
+    gr.addColorStop(0,b.c);gr.addColorStop(1,"rgba(0,0,0,0)");
+    bgX.fillStyle=gr;bgX.fillRect(0,0,W,H);
+  });
+}
+
+// TULIP PETALS + regular petals
+var PAL=["#e8527a","#ffaac8","#ffd875","#d4b4f8","#a8e6d0","#ffcba4","#f06292","#ff8a80","#c0392b","#e91e8c","#1a0a28","#2d1040"];
+function Petal(){this.reset(true);}
+Petal.prototype.reset=function(init){
+  this.x=Math.random()*W; this.y=init?Math.random()*H:-55;
+  this.sz=Math.random()*16+5;
+  this.rot=Math.random()*Math.PI*2; this.rv=(Math.random()-.5)*.03;
+  this.vx=(Math.random()-.5)*.6; this.vy=Math.random()*.8+.28;
+  this.wb=Math.random()*Math.PI*2; this.ws=Math.random()*.02+.008;
+  // tulip petals: type 3,4 = tulip shapes; black tulip if darkPick
+  var darkPick = Math.random() < .12;
+  if(darkPick){
+    this.col = Math.random()<.5 ? "#1a0a28" : "#2a1040";
+    this.type = 3 + (Math.floor(Math.random()*2));
+    this.a = Math.random()*.6+.25;
+  } else {
+    this.col = PAL[Math.floor(Math.random()*(PAL.length-2))];
+    this.type = Math.floor(Math.random()*5);
+    this.a = Math.random()*.48+.18;
+  }
+};
+Petal.prototype.update=function(){
+  this.wb+=this.ws; this.x+=this.vx+Math.sin(this.wb)*.5;
+  this.y+=this.vy; this.rot+=this.rv;
+  if(this.y>H+55) this.reset(false);
+};
+Petal.prototype.draw=function(ctx){
+  ctx.save(); ctx.globalAlpha=this.a;
+  ctx.translate(this.x,this.y); ctx.rotate(this.rot);
+  ctx.fillStyle=this.col;
+  var s=this.sz;
+  switch(this.type){
+    case 0: // ellipse petal
+      ctx.beginPath();ctx.ellipse(0,0,s*.36,s,0,0,Math.PI*2);ctx.fill(); break;
+    case 1: // heart
+      ctx.beginPath();ctx.moveTo(0,s*.3);
+      ctx.bezierCurveTo(-s*.5,-s*.1,-s,s*.22,0,s);
+      ctx.bezierCurveTo(s,s*.22,s*.5,-s*.1,0,s*.3);
+      ctx.fill(); break;
+    case 2: // diamond
+      ctx.beginPath();ctx.moveTo(0,-s*.6);ctx.lineTo(s*.35,0);
+      ctx.lineTo(0,s*.6);ctx.lineTo(-s*.35,0);ctx.closePath();ctx.fill(); break;
+    case 3: // tulip petal bold
+      ctx.beginPath();
+      ctx.moveTo(0,s*.2);
+      ctx.bezierCurveTo(-s*.55,-s*.1,-s*.6,-s*.7,-s*.1,-s);
+      ctx.bezierCurveTo(s*.1,-s*.85,s*.05,-s*.4,0,s*.2);
+      ctx.bezierCurveTo(-s*.05,-s*.4,-s*.1,-s*.85,s*.1,-s);
+      ctx.bezierCurveTo(s*.6,-s*.7,s*.55,-s*.1,0,s*.2);
+      ctx.fill(); break;
+    case 4: // tulip cup
+      ctx.beginPath();
+      ctx.moveTo(-s*.45,s*.1);
+      ctx.bezierCurveTo(-s*.6,-s*.5,-s*.2,-s,-0,-s*.9);
+      ctx.bezierCurveTo(s*.2,-s,s*.6,-s*.5,s*.45,s*.1);
+      ctx.bezierCurveTo(s*.2,s*.4,-s*.2,s*.4,-s*.45,s*.1);
+      ctx.fill(); break;
+    default:
+      ctx.beginPath();ctx.arc(0,0,s*.45,0,Math.PI*2);ctx.fill();
+  }
+  ctx.restore();
+};
+
+var petals=[];
+for(var pi=0;pi<100;pi++) petals.push(new Petal());
+
+// ORBS
+var ORBS=[];
+for(var oi=0;oi<14;oi++) ORBS.push({
+  x:Math.random(),y:Math.random(),
+  r:Math.random()*.052+.022,
+  vx:(Math.random()-.5)*.00032,vy:(Math.random()-.5)*.00032,
+  ph:Math.random()*Math.PI*2,ps:Math.random()*.016+.007
+});
+function drawOrbs(){
+  ORBS.forEach(function(o){
+    o.x+=o.vx;o.y+=o.vy;o.ph+=o.ps;
+    if(o.x<0||o.x>1)o.vx*=-1;if(o.y<0||o.y>1)o.vy*=-1;
+    var r=o.r*W*(.82+.18*Math.sin(o.ph));
+    var grd=midX.createRadialGradient(o.x*W,o.y*H,0,o.x*W,o.y*H,r);
+    grd.addColorStop(0,"rgba(255,175,205,.11)");
+    grd.addColorStop(.5,"rgba(255,155,195,.04)");
+    grd.addColorStop(1,"rgba(0,0,0,0)");
+    midX.fillStyle=grd;midX.fillRect(0,0,W,H);
+  });
+}
+
+// CURSOR SPARKS
+var sparks=[];
+function addSpark(x,y){
+  for(var i=0;i<5;i++){
+    var ang=Math.random()*Math.PI*2,spd=Math.random()*3.2+.7;
+    sparks.push({x:x,y:y,vx:Math.cos(ang)*spd,vy:Math.sin(ang)*spd,
+      r:Math.random()*2+.7,life:1,col:PAL[Math.floor(Math.random()*PAL.length)]});
+  }
+}
+function updateSparks(){
+  if(Math.abs(mx-lmx)>3||Math.abs(my-lmy)>3){addSpark(mx,my);lmx=mx;lmy=my;}
+  topX.clearRect(0,0,W,H);
+  for(var i=sparks.length-1;i>=0;i--){
+    var sp=sparks[i];
+    sp.x+=sp.vx;sp.y+=sp.vy;sp.vy+=.08;
+    sp.vx*=.94;sp.vy*=.94;sp.life-=.03;
+    if(sp.life<=0){sparks.splice(i,1);continue;}
+    topX.save();topX.globalAlpha=sp.life*.6;
+    topX.fillStyle=sp.col;
+    topX.beginPath();topX.arc(sp.x,sp.y,sp.r*sp.life,0,Math.PI*2);
+    topX.fill();topX.restore();
+  }
+}
+
+// LOOP
+var running=false;
+function loop(ts){
+  if(!running)return;
+  var t=ts*.001;
+  bgX.clearRect(0,0,W,H); drawBg(); drawStars(t);
+  midX.clearRect(0,0,W,H); drawOrbs();
+  for(var i=0;i<petals.length;i++){petals[i].update();petals[i].draw(midX);}
+  updateSparks();
+  requestAnimationFrame(loop);
+}
+
+// ENTER
+document.getElementById("btnOpen").addEventListener("click",function(){
+  var intro=document.getElementById("sIntro");
+  intro.style.transition="opacity 1.8s ease";
+  intro.style.opacity="0";
+  setTimeout(function(){intro.classList.remove("on");},1800);
+  running=true;
+  requestAnimationFrame(loop);
+  setTimeout(function(){
+    document.getElementById("cardWrap").classList.add("on");
+    document.getElementById("names").classList.add("on");
+    render(0,true);
+  },900);
+});
+</script>
+</body>
+</html>
